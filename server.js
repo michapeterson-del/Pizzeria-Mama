@@ -30,7 +30,7 @@ menu.forEach((cat) =>
   })
 );
 
-app.set('trust proxy', 1); // echte Kunden-IP hinter Render & Co. (für die Sperren unten)
+app.set('trust proxy', 1); // echte Kunden-IP hinter dem Reverse-Proxy (für die Sperren unten)
 app.use(express.json());
 
 // Einfache Sperre gegen Durchprobieren (Admin-Passwort, Bestell-Codes):

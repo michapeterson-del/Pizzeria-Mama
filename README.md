@@ -79,40 +79,26 @@ einem Server reicht das für ein Pizzeria-Bestellaufkommen problemlos aus.
 
 ## Deployment (online stellen)
 
-Der Server ist ein normales Node.js/Express-Programm und läuft auf jedem
-Anbieter, der Node.js unterstützt (z. B. Render, Railway, ein eigener
-vServer). Wichtig für den Live-Betrieb:
+Läuft über Coolify auf einem eigenen Server (Hetzner), nicht mehr über
+Render/Vercel/Supabase/Cloudflare – ältere Hinweise zu diesen Diensten
+gelten nicht mehr.
 
-1. `ADMIN_PASSWORD` und `SESSION_SECRET` als Umgebungsvariablen setzen
-   (nicht die Beispielwerte verwenden).
-2. `npm install` und `npm start` als Start-Befehl hinterlegen.
-3. Eine eigene Domain (oder Subdomain) auf den Dienst zeigen lassen.
-4. Optional: HTTPS aktivieren (die meisten Hosting-Anbieter machen das
-   automatisch).
+- Coolify ist per GitHub App mit diesem Repo verbunden und baut automatisch
+  neu, sobald auf den dort eingestellten Branch gepusht wird. Andere
+  Branches gehen nicht live.
+- Build über Railpack/Nixpacks (Node ≥ 20); `npm start` startet den Server
+  auf `process.env.PORT` (Standard 3000) – das ist bereits so in
+  `server.js` eingebaut.
+- Umgebungsvariablen (`ADMIN_PASSWORD`, `SESSION_SECRET`, `DATA_DIR`)
+  werden in Coolify gepflegt, nicht im Code oder per `.env`-Datei.
+- Bestellungen liegen dauerhaft in einem Coolify-Volume unter `/var/data`
+  (siehe `DATA_DIR` in [`.env.example`](.env.example) bzw. in
+  [`data/store.js`](data/store.js)).
+- Läuft hinter einem Reverse-Proxy (Traefik) mit HTTPS; die App selbst
+  spricht nur HTTP nach innen.
 
-### Deployment auf Render
-
-Das Repo enthält eine fertige [`render.yaml`](render.yaml) (Render
-"Blueprint"), die Web-Service, dauerhafte Festplatte für die Bestellungen
-und `SESSION_SECRET` automatisch einrichtet:
-
-1. Bei [render.com](https://render.com) einloggen (oder Account anlegen).
-2. **New +** → **Blueprint** → dieses GitHub-Repo
-   (`michapeterson-del/Pizzeria-Mama`) auswählen. Render erkennt die
-   `render.yaml` automatisch.
-3. Beim Anlegen nach `ADMIN_PASSWORD` fragen lassen und ein eigenes,
-   sicheres Passwort eintragen (wird nicht automatisch generiert, da du
-   es dir merken musst). `SESSION_SECRET` erzeugt Render selbst zufällig.
-4. **Apply** klicken – Render baut und startet den Dienst automatisch.
-   Bestellungen landen dank der eingerichteten Persistent Disk
-   (`/var/data`) dauerhaft und überstehen Neustarts/Deploys.
-5. Nach dem ersten Deploy ist die Seite unter der von Render vergebenen
-   `*.onrender.com`-Adresse erreichbar; optional eine eigene Domain unter
-   **Settings → Custom Domains** hinterlegen.
-
-Hinweis: Auf dem kostenlosen Render-Plan schläft der Dienst nach
-Inaktivität ein und der erste Aufruf danach dauert einige Sekunden länger
-("Cold Start") – für den Live-Betrieb lohnt sich ggf. ein bezahlter Plan.
+Für lokale Entwicklung reicht weiterhin `npm install` + eigene `.env`
+(siehe oben unter "Lokal starten").
 
 ## Mögliche Erweiterungen (nicht enthalten)
 
